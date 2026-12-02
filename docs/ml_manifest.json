@@ -1,6 +1,6 @@
 {
   "proyek": "PT Graha Material Nusantara — Churn & Sales Forecasting",
-  "dibuat": "2026-11-24",
+  "dibuat": "2026-12-02",
   "pemilik_bagian": "Churn & Sales Forecasting (ML)",
   "sumber_data": {
     "dataset": "Data sintetis operasional penjualan, seed 42",
@@ -15,15 +15,15 @@
     "churn_label_ml": "Pada akhir bulan m, pelanggan aktif dan tidak ada aktivitas dalam 180 hari berikutnya. Label tersedia sampai April 2026.",
     "pita_risiko": "Kuantil di antara pelanggan aktif: 20% teratas Tinggi, 30% berikutnya Sedang, sisanya Rendah."
   },
-  "koreksi_harga": {
-    "alasan": "Notebook cleaning membaca 'Rp 231.100' sebagai 231,1 (pemisah ribuan titik).",
-    "aturan": "Harga < 1% harga acuan produk dikali 1.000; harga modal diperlakukan sama.",
-    "baris_dikoreksi": 970,
-    "persen_baris": 6.47,
-    "omzet_sebelum": 35961476076.39,
-    "omzet_sesudah": 38414792991.7,
-    "selisih": 2453316915.31,
-    "dampak": "KPI churn rate tidak terpengaruh (berbasis aktivitas), tetapi omzet, fitur monetary, dan level forecast memakai angka terkoreksi."
+  "validasi_harga": {
+    "alasan": "Notebook cleaning menangani pemisah ribuan titik ('Rp 231.100') dan koma ('262,800').",
+    "aturan": "Harga < 1% harga acuan produk dikali 1.000 sebagai pengaman; harga modal diperlakukan sama.",
+    "baris_dikoreksi": 0,
+    "persen_baris": 0.0,
+    "omzet_sebelum": 38414439121.7,
+    "omzet_sesudah": 38414439121.7,
+    "selisih": 0.0,
+    "dampak": "Tidak ada baris yang perlu dikoreksi; omzet data cleaned dan analitik identik."
   },
   "rekomendasi": {
     "model_churn": "ensamble",
@@ -37,7 +37,7 @@
   "berkas_churn": [
     {
       "path": "data/processed/churn/churn_curve_pr.csv",
-      "baris": 562,
+      "baris": 509,
       "kolom": 3,
       "kunci": [
         "model"
@@ -46,7 +46,7 @@
     },
     {
       "path": "data/processed/churn/churn_curve_roc.csv",
-      "baris": 399,
+      "baris": 380,
       "kolom": 3,
       "kunci": [
         "model"
@@ -190,7 +190,7 @@
       "kunci": [
         "id_transaksi"
       ],
-      "deskripsi": "Tabel fakta dengan harga terkoreksi, omzet, lead time, keterlambatan, dan dimensi. Sumber angka bersama untuk dashboard."
+      "deskripsi": "Tabel fakta dengan harga tervalidasi, omzet, lead time, keterlambatan, dan dimensi. Sumber angka bersama untuk dashboard."
     }
   ],
   "grafik": [

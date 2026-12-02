@@ -1,7 +1,7 @@
 """Bangun dokumen serah-terima ML: docs/ml_manifest.json.
 
 Dijalankan setelah notebook 02 dan 03 selesai. Isinya kamus berkas, definisi,
-rekomendasi model, dan angka koreksi harga yang dihitung ulang dari data.
+rekomendasi model, dan hasil validasi harga yang dihitung ulang dari data.
 """
 from __future__ import annotations
 
@@ -103,15 +103,15 @@ def main() -> None:
             "churn_label_ml": "Pada akhir bulan m, pelanggan aktif dan tidak ada aktivitas dalam 180 hari berikutnya. Label tersedia sampai April 2026.",
             "pita_risiko": "Kuantil di antara pelanggan aktif: 20% teratas Tinggi, 30% berikutnya Sedang, sisanya Rendah.",
         },
-        "koreksi_harga": {
-            "alasan": "Notebook cleaning membaca 'Rp 231.100' sebagai 231,1 (pemisah ribuan titik).",
-            "aturan": "Harga < 1% harga acuan produk dikali 1.000; harga modal diperlakukan sama.",
+        "validasi_harga": {
+            "alasan": "Notebook cleaning menangani pemisah ribuan titik ('Rp 231.100') dan koma ('262,800').",
+            "aturan": "Harga < 1% harga acuan produk dikali 1.000 sebagai pengaman; harga modal diperlakukan sama.",
             "baris_dikoreksi": int(dikoreksi.sum()),
             "persen_baris": round(float(dikoreksi.mean() * 100), 2),
             "omzet_sebelum": round(float(omzet_sebelum), 2),
             "omzet_sesudah": round(float(omzet_sesudah), 2),
             "selisih": round(float(omzet_sesudah - omzet_sebelum), 2),
-            "dampak": "KPI churn rate tidak terpengaruh (berbasis aktivitas), tetapi omzet, fitur monetary, dan level forecast memakai angka terkoreksi.",
+            "dampak": "Tidak ada baris yang perlu dikoreksi; omzet data cleaned dan analitik identik.",
         },
         "rekomendasi": {
             "model_churn": rekom_churn,
@@ -128,7 +128,7 @@ def main() -> None:
                 "baris": int(len(transaksi)),
                 "kolom": int(len(transaksi.columns)),
                 "kunci": ["id_transaksi"],
-                "deskripsi": "Tabel fakta dengan harga terkoreksi, omzet, lead time, keterlambatan, dan dimensi. Sumber angka bersama untuk dashboard.",
+                "deskripsi": "Tabel fakta dengan harga tervalidasi, omzet, lead time, keterlambatan, dan dimensi. Sumber angka bersama untuk dashboard.",
             }
         ],
         "grafik": sorted(p.name for p in GAMBAR_DIR.glob("*.png")),

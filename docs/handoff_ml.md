@@ -13,7 +13,7 @@ Dokumen ini untuk tim dashboard. Semua angka di sini berasal dari notebook
 |---|---|
 | Churn deskriptif (KPI) | 30 dari 100 pelanggan dinilai churn (30%) per 31 Okt 2026; 70 masih aktif |
 | Model churn | Ensambel (rata-rata Logistic Regression, Random Forest, XGBoost) |
-| Kualitas model churn | CV ROC-AUC 0,878; CV PR-AUC 0,356; uji waktu (2025–Apr 2026) PR-AUC 0,450, ROC-AUC 0,856, recall@20% 0,688 |
+| Kualitas model churn | CV ROC-AUC 0,886; CV PR-AUC 0,382; uji waktu (2025–Apr 2026) PR-AUC 0,438, ROC-AUC 0,857, recall@20% 0,701 |
 | Risiko snapshot | 14 pelanggan pita Tinggi, 21 Sedang, 35 Rendah, 30 win-back |
 | Forecast omzet | SARIMA, WAPE backtest 8,56% (baseline seasonal naive 13,70%) |
 | Ramalan omzet | Rp 2,42 miliar untuk 6 bulan dan Rp 4,66 miliar untuk 12 bulan (Nov 2026–Okt 2027) |
@@ -45,17 +45,17 @@ supaya tim dashboard bisa berganti model lewat filter tanpa menjalankan Python l
 | Pita risiko | Kuantil antar pelanggan aktif: 20% teratas Tinggi, 30% berikutnya Sedang. |
 | Komparasi adil 2026 | 2026 hanya Jan–Okt; bandingkan dengan Jan–Okt tahun lain, bukan setahun penuh. |
 
-## 4. Koreksi harga (penting)
+## 4. Harga dan kolom turunan
 
-Notebook cleaning membaca `Rp 231.100` sebagai `231,1` (pemisah ribuan titik). Akibatnya
-**970 baris (6,47%)** punya harga 1.000× terlalu kecil dan omzet kurang **Rp 2,45 miliar**
-(Rp 35,96 → Rp 38,41 miliar). Notebook ML mengoreksi dengan kolom `harga_satuan_bersih` dan
-`harga_modal_bersih` di `data/processed/transaksi_analitik.csv`.
+Notebook cleaning menangani pemisah ribuan titik (`Rp 231.100`) dan koma (`262,800`). Setelah
+perbaikan, tidak ada lagi harga yang menyimpang dari harga acuan produk, sehingga omzet
+`data/cleaned` dan `data/processed` identik di **Rp 38,41 miliar**.
 
-- KPI churn rate **tidak terpengaruh** karena berbasis aktivitas order.
-- Omzet, fitur monetary, dan level forecast **memakai angka terkoreksi**.
-- Dashboard sebaiknya membaca `data/processed`, bukan `data/cleaned` langsung, agar angkanya
-  konsisten dengan notebook dan tidak berbeda ±6,4% dari grafik forecast.
+- `harga_satuan_bersih` dan `harga_modal_bersih` tetap disediakan di
+  `data/processed/transaksi_analitik.csv` sebagai kolom baku, hasil validasi rasio harga.
+- KPI churn rate berbasis aktivitas order dan tidak terpengaruh nilai uang.
+- Dashboard sebaiknya membaca `data/processed` agar langsung mendapat kolom omzet, lead time,
+  dan keterlambatan tanpa menghitung ulang.
 
 ## 5. Berkas churn
 
@@ -68,7 +68,7 @@ Notebook cleaning membaca `Rp 231.100` sebagai `231,1` (pemisah ribuan titik). A
 | `churn_drivers.csv` | 10 | metrik | bertahan, churn, selisih_relatif |
 | `churn_feature_importance.csv` | 29 | fitur | importance, std, model |
 | `churn_model_metrics.csv` | 4 | model | cv_*, uji_*, ambang, tp/fp/fn, is_recommended |
-| `churn_curve_roc.csv` / `churn_curve_pr.csv` | 399 / 562 | model | titik kurva untuk grafik evaluasi |
+| `churn_curve_roc.csv` / `churn_curve_pr.csv` | 380 / 509 | model | titik kurva untuk grafik evaluasi |
 
 ### Cara membaca `churn_scores.csv`
 
@@ -175,7 +175,8 @@ Butuh: pandas, numpy, scikit-learn, statsmodels, xgboost, matplotlib (lihat
    ditonjolkan.
 5. `harga_modal` statis sepanjang periode, jadi tren margin (kalau ditampilkan) sebagian
    artefak data.
-6. Harga pada `data/cleaned` masih mengandung bug 6,47% baris; gunakan data `processed`.
+6. `data/cleaned` sudah benar; `data/processed` tetap dipakai agar kolom omzet, lead time, dan
+   keterlambatan konsisten dengan notebook.
 
 ## 10. Untuk slide bagian ML
 

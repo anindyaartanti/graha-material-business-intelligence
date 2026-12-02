@@ -22,13 +22,13 @@
    punya keterlambatan kirim +139%, keterlambatan >3 hari +127%, retur +47%, pesanan 6 bulan
    −52%, dan omzet 6 bulan −55% dibanding pelanggan yang bertahan.
 4. **Model churn layak dipakai untuk prioritas.** Ensambel Logistic Regression + Random Forest +
-   XGBoost mencapai ROC-AUC 0,878 dan PR-AUC 0,356 pada cross-validation per pelanggan; pada
-   uji waktu 2025–April 2026 PR-AUC 0,450 dan **recall@20% 0,688** — 20% observasi
-   pelanggan-bulan berisiko tertinggi menangkap sekitar 69% churner.
+   XGBoost mencapai ROC-AUC 0,886 dan PR-AUC 0,382 pada cross-validation per pelanggan; pada
+   uji waktu 2025–April 2026 PR-AUC 0,438 dan **recall@20% 0,701** — 20% observasi
+   pelanggan-bulan berisiko tertinggi menangkap sekitar 70% churner.
 5. **Forecast omzet membaik dibanding baseline.** SARIMA menghasilkan WAPE **8,56%**
    (baseline seasonal naive 13,70%) dan meramal **Rp 2,42 miliar untuk 6 bulan**
    (Nov 2026–Apr 2027) serta **Rp 4,66 miliar untuk 12 bulan**.
-6. **Ada 14 pelanggan pita risiko Tinggi** yang mewakili **Rp 575 juta omzet 12 bulan**; 11 di
+6. **Ada 14 pelanggan pita risiko Tinggi** yang mewakili **Rp 688 juta omzet 12 bulan**; 10 di
    antaranya Toko Bangunan. Ini target retensi paling konkret, bukan kampanye merata.
 
 ---
@@ -63,16 +63,15 @@ Pertanyaan yang dijawab bagian ini:
 | Periode | 1 Januari 2019 – 31 Oktober 2026 (94 bulan penuh) |
 | Grain transaksi | 1 baris = 1 item dalam pesanan |
 
-Data bersih dari notebook cleaning masih memuat satu masalah: nilai uang seperti
-`Rp 231.100` terbaca **231,1** karena pemisah ribuan titik. Dampaknya **970 baris (6,47%)**
-punya harga 1.000× terlalu kecil; omzet total terundervalue dari **Rp 38,41 miliar** menjadi
-**Rp 35,96 miliar**. Notebook ML mengoreksi lewat kolom `harga_satuan_bersih` dan
-`harga_modal_bersih` di `data/processed/transaksi_analitik.csv`, tanpa mengubah notebook
-cleaning milik bagian lain.
+Notebook cleaning menangani dua bentuk pemisah ribuan pada data mentah: titik (`Rp 231.100`)
+dan koma (`262,800`). Setelah perbaikan, rasio harga terhadap harga acuan produk berada di
+kisaran wajar dan omzet total konsisten di **Rp 38,41 miliar**; tidak ada lagi baris yang perlu
+dikoreksi. Kolom `harga_satuan_bersih` dan `harga_modal_bersih` tetap disediakan di
+`data/processed/transaksi_analitik.csv` sebagai bentuk baku untuk analisis.
 
-KPI churn **tidak terpengaruh** koreksi ini karena berbasis aktivitas order, bukan nilai uang.
-Namun omzet, fitur monetary, dan level forecast memakai angka terkoreksi. Dashboard harus
-membaca `data/processed`, bukan `data/cleaned`, agar konsisten.
+KPI churn tidak terpengaruh nilai uang karena berbasis aktivitas order. Omzet, fitur monetary,
+dan level forecast memakai kolom harga bersih tersebut. Dashboard membaca `data/processed` agar
+langsung mendapat omzet, lead time, dan keterlambatan tanpa menghitung ulang.
 
 ### 3.2 Definisi churn
 
@@ -148,39 +147,39 @@ tempat memilih model.
 
 | Model | CV ROC-AUC | CV PR-AUC | CV recall@20% | Uji ROC-AUC | Uji PR-AUC | Uji recall@20% | Uji F1 | Brier |
 |---|---|---|---|---|---|---|---|---|
-| **Ensambel** | **0,878** | **0,356** | **0,776** | **0,856** | **0,450** | **0,688** | 0,463 | 0,043 |
-| Random Forest | 0,871 | 0,309 | 0,766 | 0,817 | 0,396 | 0,649 | 0,366 | 0,044 |
-| XGBoost | 0,819 | 0,262 | 0,664 | 0,835 | 0,394 | 0,623 | 0,407 | 0,044 |
-| Logistic Regression | 0,843 | 0,199 | 0,701 | 0,828 | 0,293 | 0,649 | 0,393 | 0,049 |
+| **Ensambel** | **0,886** | **0,382** | **0,766** | **0,857** | **0,438** | **0,701** | 0,415 | 0,044 |
+| Random Forest | 0,898 | 0,348 | 0,822 | 0,826 | 0,397 | 0,714 | 0,383 | 0,045 |
+| XGBoost | 0,827 | 0,284 | 0,692 | 0,843 | 0,399 | 0,662 | 0,415 | 0,044 |
+| Logistic Regression | 0,832 | 0,153 | 0,720 | 0,824 | 0,254 | 0,636 | 0,312 | 0,050 |
 
 Pada periode uji, proporsi positif 6,0%. Garis dasar acak akan memberi PR-AUC sekitar 0,06;
-ensambel mencapai **0,450**.
+ensambel mencapai **0,438**.
 
-### 5.2 Matriks konfusi (ensambel, ambang 0,219)
+### 5.2 Matriks konfusi (ensambel, ambang 0,150)
 
 |  | Prediksi bertahan | Prediksi churn |
 |---|---|---|
-| **Aktual bertahan** | 1.192 | 16 |
-| **Aktual churn** | 49 | 28 |
+| **Aktual bertahan** | 1.155 | 53 |
+| **Aktual churn** | 43 | 34 |
 
-Presisi 63,6%, recall 36,4% pada ambang tersebut. Recall terlihat rendah karena ambang
+Presisi 39,1%, recall 44,2% pada ambang tersebut. Recall terlihat rendah karena ambang
 memaksimalkan F1 pada data yang sangat tidak seimbang; untuk kampanye retensi, yang lebih
-relevan adalah **recall@20% = 68,8%** — dengan menyasar 20% observasi pelanggan-bulan berisiko
-tertinggi, sekitar 69% churner tertangkap. Jika perusahaan ingin menangkap lebih banyak, ambang
+relevan adalah **recall@20% = 70,1%** — dengan menyasar 20% observasi pelanggan-bulan berisiko
+tertinggi, sekitar 70% churner tertangkap. Jika perusahaan ingin menangkap lebih banyak, ambang
 bisa diturunkan dengan konsekuensi lebih banyak pelanggan yang dihubungi.
 
 ### 5.3 Fitur paling berpengaruh (permutation importance, Random Forest)
 
 | Peringkat | Fitur | Penurunan PR-AUC |
 |---|---|---|
-| 1 | jenis pelanggan | 0,108 |
+| 1 | jenis pelanggan | 0,109 |
 | 2 | recency (hari sejak order terakhir) | 0,055 |
-| 3 | order 3 bulan | 0,040 |
-| 4 | rasio keterlambatan 12 bulan | 0,038 |
-| 5 | rasio belum lunas 12 bulan | 0,028 |
-| 6 | omzet 3 bulan | 0,025 |
-| 7 | rata-rata hari terlambat | 0,023 |
-| 8 | region | 0,018 |
+| 3 | order 3 bulan | 0,039 |
+| 4 | rasio keterlambatan 12 bulan | 0,039 |
+| 5 | rasio belum lunas 12 bulan | 0,029 |
+| 6 | omzet 3 bulan | 0,027 |
+| 7 | rata-rata hari terlambat | 0,024 |
+| 8 | region | 0,021 |
 
 Jenis pelanggan menjadi fitur terkuat karena perbedaan perilaku Toko Bangunan dan Kontraktor
 sangat tajam di data ini, bukan semata karena model "menghafal" nama pelanggan.
@@ -228,8 +227,8 @@ Provinsi dengan churn historis tertinggi: Sumatera Selatan 66,7%, Banten 60,0%, 
 ### 6.3 Daftar risiko saat ini
 
 - **14 pelanggan pita Tinggi**, **21 Sedang**, **35 Rendah**, dan **30 win-back**.
-- 11 dari 14 pelanggan pita Tinggi adalah Toko Bangunan; sisanya 2 Korporat dan 1 Kontraktor.
-- 14 pelanggan tersebut mewakili **Rp 575 juta omzet 12 bulan** — cukup besar untuk dijadikan
+- 10 dari 14 pelanggan pita Tinggi adalah Toko Bangunan; sisanya 3 Korporat dan 1 Kontraktor.
+- 14 pelanggan tersebut mewakili **Rp 688 juta omzet 12 bulan** — cukup besar untuk dijadikan
   target kampanye khusus.
 - Win-back: 30 pelanggan yang sudah tidak aktif. Jangan dicampur dengan pelanggan aktif saat
   membuat peringkat, karena probabilitas mereka kosong (di luar wilayah data latih).
@@ -342,10 +341,10 @@ di slide.
 
 | Prioritas | Tindakan | Dasar temuan | Target/metrik |
 |---|---|---|---|
-| 1 | **Program retensi khusus Toko Bangunan**, terutama di Jawa Barat dan Sumatera | churn 49% vs Kontraktor 4%; 11 dari 14 risiko tinggi | turunkan churn Toko Bangunan ke <35% dalam 12 bulan |
+| 1 | **Program retensi khusus Toko Bangunan**, terutama di Jawa Barat dan Sumatera | churn 49% vs Kontraktor 4%; 10 dari 14 risiko tinggi | turunkan churn Toko Bangunan ke <35% dalam 12 bulan |
 | 2 | **Perbaiki SLA kirim**, prioritaskan Sumatera dan Kalimantan | keterlambatan pelanggan churn 31,7% vs 13,3%; terlambat >3 hari naik 3,8% (2019) → 17,7% (2025) | terlambat >3 hari <10%; pantau per region |
 | 3 | **Desain diskon bertahap**, jangan menarik diskon mendadak | perubahan diskon churn −8,2 pp vs bertahan −3,1 pp | uji coba diskon berjenjang 3 bulan |
-| 4 | **Kampanye win-back 30 pelanggan** + retensi 14 risiko tinggi | Rp 575 juta omzet 12 bulan pada 14 risiko tinggi; skenario +Rp 216 juta | hubungi top 20% risiko; ukur konversi |
+| 4 | **Kampanye win-back 30 pelanggan** + retensi 14 risiko tinggi | Rp 688 juta omzet 12 bulan pada 14 risiko tinggi; skenario +Rp 216 juta | hubungi top 20% risiko; ukur konversi |
 | 5 | **Pakai forecast sebagai baseline perencanaan** | SARIMA WAPE 8,56%; 6 bulan Rp 2,42 miliar | tinjau WAPE bulanan; revisi jika >12% |
 
 Catatan: rekomendasi 1–4 memakai model churn; rekomendasi 5 memakai model forecasting.
@@ -369,8 +368,9 @@ Keduanya bertemu di skenario retensi.
 6. **2026 hanya 10 bulan**; perbandingan tahunan harus memakai Jan–Okt.
 7. **Harga modal statis** sepanjang periode, sehingga tren margin (jika ditampilkan) sebagian
    artefak data.
-8. **Omzet `data/cleaned` masih salah 6,47% baris**. Dashboard wajib memakai
-   `data/processed/transaksi_analitik.csv` atau CSV hasil notebook ini.
+8. **`data/cleaned` sudah benar**, termasuk pemisah ribuan titik dan koma. Dashboard tetap
+   disarankan memakai `data/processed/transaksi_analitik.csv` agar kolom omzet, lead time, dan
+   keterlambatan konsisten dengan notebook.
 
 ---
 
@@ -382,7 +382,7 @@ Keduanya bertemu di skenario retensi.
 |---|---|---|---|---|
 | Kartu KPI churn | `churn_snapshot_kpi.csv` | `churn_rate`, `pelanggan_aktif`, `pelanggan_churn`, `omzet_12_bulan` | KPI card | 30% = fakta, bukan probabilitas |
 | Tren churn | `churn_rate_monthly.csv` | `periode`, `churn_rate` | line chart | beri garis rata-rata 3 bulan |
-| Omzet bulanan | `forecast_values.csv` (jenis=aktual, seri=omzet) | `bulan`, `nilai` | line/area | pakai data terkoreksi |
+| Omzet bulanan | `forecast_values.csv` (jenis=aktual, seri=omzet) | `bulan`, `nilai` | line/area | pakai kolom omzet tervalidasi |
 | Omzet per tahun | `transaksi_analitik.csv` | `tahun`, `omzet` | bar chart | tandai 2026 parsial |
 | Churn per jenis pelanggan | `churn_segment_risk.csv` | `dimensi=jenis_pelanggan`, `churn_rate_historis` | bar chart | sudah termasuk Toko Bangunan 49% |
 | Filter | `transaksi_analitik`, `churn_scores`, `forecast_values` | region, jenis, segmen, periode | slicer | konsisten di kedua halaman |
@@ -394,7 +394,7 @@ Keduanya bertemu di skenario retensi.
 | Peta risiko pelanggan | `churn_scores.csv` | `recency_hari`, `omzet_12`, `prob_ensamble`, `band_kuantil` | scatter + tabel Top 20 | hanya `status=Aktif` untuk probabilitas |
 | Distribusi risiko | `churn_scores.csv` | `band_kuantil` | bar/donut | 14/21/35/30 |
 | Pemicu churn | `churn_drivers.csv` + `churn_pemicu.png` | `metrik`, `selisih_relatif` | bar chart | keterlambatan +139% |
-| Risiko per segmen | `churn_segment_risk.csv` | `rata2_prob`, `n_risiko_tinggi` | heatmap/bar | 11 dari 14 adalah Toko Bangunan |
+| Risiko per segmen | `churn_segment_risk.csv` | `rata2_prob`, `n_risiko_tinggi` | heatmap/bar | 10 dari 14 adalah Toko Bangunan |
 | Evaluasi model | `churn_model_metrics.csv` + `churn_roc_pr.png` + `churn_confusion_matrix.png` | `cv_pr_auc`, `uji_pr_auc`, `recall_top20` | tabel + kurva | jelaskan recall@20% |
 | Aktual vs ramalan | `forecast_values.csv` | `jenis`, `nilai`, `lo80`, `hi80` | line + pita | filter `model=sarima`, `seri=omzet`, `horizon_ke<=6` |
 | Perbandingan model | `forecast_metrics.csv` + `forecast_perbandingan_model.png` | `wape`, `mae` | bar chart | SARIMA 8,56% vs naive 13,70% |
@@ -420,8 +420,8 @@ di sumbu yang sama tanpa penjelasan; satuannya berbeda (fakta vs perkiraan).
 | | `churn_drivers.csv` | 10 |
 | | `churn_feature_importance.csv` | 29 |
 | | `churn_model_metrics.csv` | 4 |
-| | `churn_curve_roc.csv` | 399 |
-| | `churn_curve_pr.csv` | 562 |
+| | `churn_curve_roc.csv` | 380 |
+| | `churn_curve_pr.csv` | 509 |
 | `data/processed/forecast/` | `forecast_values.csv` | 534 |
 | | `forecast_metrics.csv` | 147 |
 | | `forecast_recommendation.csv` | 21 |

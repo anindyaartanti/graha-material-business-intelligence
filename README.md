@@ -3,11 +3,17 @@
 ## Struktur
 
 ```
-generator.py                              pembuat data mentah
+generator.py                               pembuat data mentah
 notebooks/01_cleaning_preprocessing.ipynb  EDA, cleaning, dan export
-data/raw/*.csv                            6 berkas mentah
-data/cleaned/*.csv                        6 berkas bersih, nama dan skema sama
-metadata.txt                              ringkasan dataset
+notebooks/02_churn_model.ipynb             panel churn, model, skor risiko
+notebooks/03_sales_forecast.ipynb          7 model peramalan, 3 seri
+src/graha.py                               modul bersama dan kolom turunan
+src/buat_manifest.py                       pembuat docs/ml_manifest.json
+docs/                                      laporan ML, handoff dashboard, manifest
+data/raw/*.csv                             6 berkas mentah
+data/cleaned/*.csv                         6 berkas bersih, nama dan skema sama
+data/processed/                            transaksi analitik, churn, forecast, charts
+metadata.txt                               ringkasan dataset
 ```
 
 ## Menjalankan
@@ -16,9 +22,21 @@ metadata.txt                              ringkasan dataset
 pip install -r requirements.txt
 python generator.py --seed 42 --out data/raw
 jupyter notebook notebooks/01_cleaning_preprocessing.ipynb
+jupyter notebook notebooks/02_churn_model.ipynb
+jupyter notebook notebooks/03_sales_forecast.ipynb
+python src/buat_manifest.py
 ```
 
-Generator deterministik: seed sama menghasilkan data identik. Notebook memuat EDA pada data mentah (univariat dan multivariat, numerik dan kategorikal), cleaning, lalu menulis ulang `data/cleaned` dengan nama dan skema yang sama seperti `data/raw`.
+Generator deterministik: seed sama menghasilkan data identik. Notebook 01 memuat EDA pada data mentah (univariat dan multivariat, numerik dan kategorikal), cleaning, lalu menulis ulang `data/cleaned` dengan nama dan skema yang sama seperti `data/raw`. Notebook 02 dan 03 membaca data bersih dan menulis hasil ke `data/processed/`.
+
+## Bagian ML
+
+| Notebook | Isi | Keluaran |
+|---|---|---|
+| 02_churn_model | panel pelanggan-bulan, 3 model + ensambel, evaluasi, skor risiko | `data/processed/churn/` |
+| 03_sales_forecast | 7 model × 3 seri, backtest 12 origin, ramalan 12 bulan | `data/processed/forecast/` |
+
+Ringkasan hasil: churn 30 dari 100 pelanggan per 31 Okt 2026; model ensambel CV ROC-AUC 0,886, PR-AUC 0,382, recall@20% 0,701 pada uji waktu; SARIMA terbaik untuk omzet dengan WAPE 8,56% dan ramalan Rp 2,42 miliar untuk 6 bulan. Grafik siap pakai ada di `data/processed/charts/` (12 PNG). Penjelasan lengkap: `docs/laporan_ml.md` dan `docs/handoff_ml.md`.
 
 ## Kamus Data
 
@@ -87,7 +105,7 @@ Kolom berikut sengaja tidak ada di data mentah maupun bersih.
 
 | Gejala di dashboard | Akar masalah |
 |---|---|
-| Omzet 2026 turun 21% dari puncak 2024, volume turun lebih dalam | Basis pelanggan aktif menyusut 87 ke 67, churn naik sejak 2024 |
+| Omzet Jan–Okt 2026 turun 19,4% dari Jan–Okt 2024, volume turun lebih dalam | Basis pelanggan aktif menyusut, churn naik sejak 2024 |
 | Penurunan terkonsentrasi di Sumatera dan Jawa Barat | Churn wilayah itu 50-67% vs DKI Jakarta 7% |
 | Segmen Toko Bangunan jatuh, Kontraktor stabil | Churn Toko Bangunan 49% vs Kontraktor 4% |
 | Margin tertekan walau omzet 2024 masih tumbuh | Harga naik 3-7% per tahun menutupi volume yang turun |

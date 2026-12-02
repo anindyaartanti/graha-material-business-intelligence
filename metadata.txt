@@ -58,10 +58,10 @@ Ekuivalen dashboard: tidak ada pesanan >= 180 hari terakhir.
 
 POLA BISNIS YANG DITANAM
 ------------------------
-- Omzet: 4,00 M (2019) -> 5,95 M (2024) -> 5,41 M (2025) -> 4,70 M
-  bila 2026 disetahunkan, turun 21% dari puncak 2024
-- Baris transaksi: 1.780 -> 2.320 (2023) -> 1.800 (2025) -> 1.464 (2026)
-- Pelanggan aktif: 47 (2019) -> 87 (2023) -> 67 (Okt 2026)
+- Omzet Selesai: 4,06 M (2019) -> 6,09 M (2024) -> 5,30 M (2025) -> 4,00 M
+  (Jan-Okt 2026), turun 19,4% dibanding Jan-Okt 2024
+- Baris transaksi Selesai: 1.707 (2019) -> 2.169 (2023) -> 1.665 (2025) -> 1.150 (2026)
+- Pembeli unik per tahun: 48 (2019) -> 90 (2023) -> 73 (Jan-Okt 2026)
 - Churn 33 kejadian, 24 di antaranya 2024-2026, 20 dari Toko Bangunan
 - Churn Toko Bangunan 49% vs Kontraktor 4% (potret akhir periode)
 - Keterlambatan > 3 hari: 3,8% (2019) -> 17,7% (2025) -> 15,7% (2026)

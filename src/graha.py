@@ -2,7 +2,7 @@
 
 Modul ini menyatukan tiga hal yang harus konsisten di kedua notebook:
 1. lokasi berkas dan folder keluaran,
-2. koreksi parsing harga (bug pemisah ribuan pada notebook cleaning),
+2. validasi harga dan pengaman terhadap pemisah ribuan yang belum terbaca,
 3. kolom turunan analitik: omzet, lead time, dan keterlambatan kirim.
 
 Dipakai oleh notebooks/02_churn_model.ipynb dan notebooks/03_sales_forecast.ipynb.
@@ -69,10 +69,11 @@ def muat_dimensi() -> dict[str, pd.DataFrame]:
 
 
 def koreksi_harga(transaksi: pd.DataFrame, produk: pd.DataFrame) -> pd.DataFrame:
-    """Perbaiki harga yang terpotong 1.000x karena pemisah ribuan titik.
+    """Validasi harga terhadap harga acuan produk.
 
-    Notebook cleaning membaca "Rp 231.100" sebagai 231,1. Aturan koreksi:
-    harga yang kurang dari 1% harga acuan produk (atau harga modal) dikali 1.000.
+    Notebook cleaning sudah menangani pemisah ribuan titik dan koma. Sebagai
+    pengaman, harga yang kurang dari 1% harga acuan produk (atau harga modal)
+    tetap dikali 1.000 bila suatu saat muncul data lama yang belum terbaca.
     """
     acuan = produk.set_index("id_produk")[["harga_jual_acuan", "harga_modal"]]
     hasil = transaksi.merge(acuan, left_on="id_produk", right_index=True, how="left")
